@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Cyber Location</title>
+
+<style>
+/* ================= RESET ================= */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    cursor:none;
+    font-family:"Courier New", monospace;
+}
+
+body{
+    background:#000;
+    color:#00ff00;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+/* ================= MATRIX BACKGROUND ================= */
+#matrix{
+    position:fixed;
+    inset:0;
+    z-index:-3;
+}
+canvas{
+    width:100%;
+    height:100%;
+    display:block;
+}
+
+/* ================= LOGO (GLOBAL) ================= */
+.logo-global{
+    position:fixed;
+    top:15px;
+    right:20px;
+    z-index:10000;
+}
+.logo-global img{
+    width:70px;
+    height:auto;
+    display:block;
+    background:transparent;
+    border:none;
+    box-shadow:none;
+    filter:drop-shadow(0 0 15px #00ff00);
+}
+
+/* ================= HEADER ================= */
+header{
+    text-align:center;
+    padding:30px;
+    border-bottom:1px solid #00ff00;
+}
+header h1{
+    font-size:36px;
+    text-shadow:0 0 12px #00ff00;
+}
+header p{
+    opacity:.8;
+}
+
+/* ================= GRID ================= */
+.container{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:25px;
+    padding:40px;
+}
+
+/* ================= CARD ================= */
+.card{
+    height:150px;
+    background-size:cover;
+    background-position:center;
+    border:1px solid #00ff00;
+    padding:20px;
+    position:relative;
+    overflow:hidden;
+    transition:.3s;
+}
+
+/* โลโก้บนการ์ด */
+.card .card-logo{
+    position:absolute;
+    top:10px;
+    right:10px;
+    width:30px;
+    opacity:.85;
+    filter:drop-shadow(0 0 6px #00ff00);
+    z-index:2;
+}
+
+.card::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,.65);
+}
+
+.card h3,
+.card span{
+    position:relative;
+    z-index:1;
+}
+.card span{
+    font-size:12px;
+    opacity:.7;
+}
+.card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 0 25px #00ff00;
+}
+
+/* ================= FOOTER ================= */
+footer{
+    text-align:center;
+    padding:20px;
+    border-top:1px solid #00ff00;
+    opacity:.7;
+}
+
+/* ================= FAKE CURSOR ================= */
+#cursor-core{
+    width:6px;
+    height:6px;
+    background:#00ff00;
+    position:fixed;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:10000000;
+    transform:translate(-50%,-50%);
+}
+#cursor-ring{
+    width:32px;
+    height:32px;
+    border:2px solid #00ff00;
+    position:fixed;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:9999999;
+    transform:translate(-50%,-50%);
+    box-shadow:0 0 15px #00ff00;
+}
+
+/* ================= FULLSCREEN IMAGE ================= */
+#fullscreen{
+    position:fixed;
+    inset:0;
+    background:#000;
+    display:none;
+    z-index:999999;
+}
+
+/* โลโก้ตอนเต็มจอ */
+#fullscreen .fs-logo{
+    position:fixed;
+    top:20px;
+    left:20px;
+    width:60px;
+    z-index:1000001;
+    filter:drop-shadow(0 0 15px #00ff00);
+}
+
+#fullscreen img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+}
+
+#closeBtn{
+    position:fixed;
+    top:15px;
+    right:25px;
+    font-size:42px;
+    color:#00ff00;
+    z-index:1000002;
+}
+#closeBtn:hover{color:#fff;}
+</style>
+</head>
+
+<body>
+
+<!-- MATRIX -->
+<div id="matrix">
+    <canvas id="matrixCanvas"></canvas>
+</div>
+
+<!-- LOGO GLOBAL -->
+<div class="logo-global">
+    <img src="logo.png">
+</div>
+
+<header>
+    <h1>CYBER LOCATION</h1>
+    <p>ระบบแสดงสถานที่ | Cyber Theme</p>
+</header>
+
+<section class="container">
+<script>
+for(let i=1;i<=20;i++){
+    document.write(`
+    <div class="card" style="background-image:url('${i}.jpg')">
+        <img src="logo.png" class="card-logo">
+        <h3>LOCATION ${String(i).padStart(2,"0")}</h3>
+        <span>ACTIVE</span>
+    </div>`);
+}
+</script>
+</section>
+
+<footer>
+© 2025 นายธนวัฒน์ ชัยเลิศ และ นายศิวายุ จันทะมัย | Cyber Web Project
+</footer>
+
+<!-- FULLSCREEN -->
+<div id="fullscreen">
+    <img src="logo.png" class="fs-logo">
+    <div id="closeBtn">✕</div>
+    <img id="fullImg">
+</div>
+
+<!-- CURSOR -->
+<div id="cursor-core"></div>
+<div id="cursor-ring"></div>
+
+<script>
+/* ===== FAKE CURSOR ===== */
+const core=document.getElementById("cursor-core");
+const ring=document.getElementById("cursor-ring");
+let x=0,y=0,rx=0,ry=0;
+
+document.addEventListener("mousemove",e=>{
+    x=e.clientX; y=e.clientY;
+    core.style.left=x+"px";
+    core.style.top=y+"px";
+});
+(function loop(){
+    rx+=(x-rx)*0.15;
+    ry+=(y-ry)*0.15;
+    ring.style.left=rx+"px";
+    ring.style.top=ry+"px";
+    requestAnimationFrame(loop);
+})();
+
+/* ===== FULLSCREEN IMAGE ===== */
+const fullscreen=document.getElementById("fullscreen");
+const fullImg=document.getElementById("fullImg");
+
+document.querySelectorAll(".card").forEach(card=>{
+    card.onclick=()=>{
+        fullImg.src=card.style.backgroundImage.slice(5,-2);
+        fullscreen.style.display="block";
+        document.body.style.overflow="hidden";
+    };
+});
+
+document.getElementById("closeBtn").onclick=()=>{
+    fullscreen.style.display="none";
+    document.body.style.overflow="auto";
+};
+
+/* ===== MATRIX EFFECT ===== */
+const canvas=document.getElementById("matrixCanvas");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+const letters="01";
+const fontSize=16;
+const columns=Math.floor(canvas.width/fontSize);
+const drops=Array(columns).fill(1);
+
+function drawMatrix(){
+    ctx.fillStyle="rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="#00ff00";
+    ctx.font=fontSize+"px monospace";
+    for(let i=0;i<drops.length;i++){
+        const text=letters[Math.floor(Math.random()*2)];
+        ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+        if(drops[i]*fontSize>canvas.height && Math.random()>0.975){
+            drops[i]=0;
+        }
+        drops[i]++;
+    }
+}
+setInterval(drawMatrix,35);
+</script>
+
+</body>
+</html>
